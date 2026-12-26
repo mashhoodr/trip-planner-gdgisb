@@ -84,34 +84,38 @@ function render() {
 
     <section class="card">
       <h2>Stops</h2>
-      <ul class="list">
+      ${shown.length
+        ? `<ul class="list">
         ${shown.map((s, i) => `
           <li><span>${esc(s.name)}</span><span class="muted">${s.date}</span>
           <button class="del" data-stop="${i}" aria-label="Delete ${esc(s.name)}">✕</button></li>`).join('')}
-      </ul>
+      </ul>`
+        : '<p class="empty muted">No stops yet. Add your first stop below.</p>'}
       <div class="chips" aria-label="Quick add">
         ${STOP_IDEAS.map((x) => `<button type="button" class="chip" data-fill-stop="${esc(x)}">+ ${esc(x)}</button>`).join('')}
       </div>
       <form id="add-stop" class="row">
-        <input name="name" placeholder="Add a stop" required>
-        <input name="date" type="date" required>
+        <input name="name" placeholder="Add a stop" aria-label="Stop name" required>
+        <input name="date" type="date" aria-label="Stop date" required>
         <button>Add</button>
       </form>
     </section>
 
     <section class="card">
       <h2>Budget</h2>
-      <ul class="list">
+      ${trip.expenses.length
+        ? `<ul class="list">
         ${trip.expenses.map((e, i) => `
           <li><span>${esc(e.label)}</span><span>${formatPKR(e.amount)}</span>
           <button class="del" data-expense="${i}" aria-label="Remove ${esc(e.label)}">✕</button></li>`).join('')}
-      </ul>
+      </ul>`
+        : '<p class="empty muted">No expenses yet. Add your first expense below.</p>'}
       <div class="chips" aria-label="Quick add">
         ${EXPENSE_IDEAS.map((x) => `<button type="button" class="chip" data-fill-expense="${esc(x)}">+ ${esc(x)}</button>`).join('')}
       </div>
       <form id="add-expense" class="row">
-        <input name="label" placeholder="Expense" required>
-        <input name="amount" type="number" inputmode="numeric" min="1" placeholder="PKR" required>
+        <input name="label" placeholder="Expense" aria-label="Expense description" required>
+        <input name="amount" type="number" inputmode="numeric" min="1" placeholder="PKR" aria-label="Expense amount in PKR" required>
         <button>Add</button>
       </form>
       <div class="totals">
