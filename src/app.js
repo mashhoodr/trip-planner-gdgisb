@@ -117,8 +117,8 @@ function render() {
       <div class="totals">
         <p>Total <strong>${formatPKR(sum)}</strong></p>
         ${Number.isFinite(rate) && rate > 0
-          ? `<p>About <strong>${formatUSD(toUSD(sum, rate))}</strong></p>
-        <p class="muted">1 USD = Rs ${rate.toFixed(0)}</p>`
+          ? `<p>Total in USD <strong>${formatUSD(toUSD(sum, rate))}</strong></p>
+        <p class="muted">Converted at 1 USD = Rs ${rate.toFixed(0)}</p>`
           : `<p class="muted">${rateLoaded ? 'USD rate unavailable' : 'Loading USD rate…'}</p>`}
       </div>
     </section>`;
