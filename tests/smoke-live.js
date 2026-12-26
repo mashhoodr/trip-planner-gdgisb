@@ -9,7 +9,7 @@ import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { spawn } from 'node:child_process';
 
-const DEFAULT_URL = 'https://mashhoodr.github.io/trip-planner-gdglhe/';
+const DEFAULT_URL = 'https://mashhoodr.github.io/trip-planner-gdgisb/';
 const DEFAULT_COHORTS = [
   { userId: 'u-1001', label: 'normal', timeoutMs: 6000 },
   { userId: 'u-1003', label: 'null-rate', timeoutMs: 6000 },
