@@ -1,5 +1,5 @@
 import {
-  dayCount, total, toUSD, sortStops, removeStop, addStop, addExpense, removeExpense, formatPKR, formatUSD,
+  dayCount, isValidDateRange, total, toUSD, sortStops, removeStop, addStop, addExpense, removeExpense, formatPKR, formatUSD,
 } from './trip.js';
 import { getRate } from './rates.js';
 import { getUserId } from './user.js';
@@ -33,7 +33,12 @@ const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`)
 
 function load() {
   try {
-    return JSON.parse(localStorage.getItem(STORE)) || structuredClone(SAMPLE);
+    const saved = JSON.parse(localStorage.getItem(STORE));
+    if (saved) {
+      if (!isValidDateRange(saved.start, saved.end)) saved.end = saved.start;
+      return saved;
+    }
+    return structuredClone(SAMPLE);
   } catch {
     return structuredClone(SAMPLE);
   }
@@ -44,6 +49,7 @@ function save() {
 
 let trip = load();
 let rate = null;
+let dateError = '';
 
 function render() {
   const sum = total(trip.expenses);
@@ -57,8 +63,9 @@ function render() {
       </div>
       <div class="dates">
         <label>From <input type="date" id="start" value="${trip.start}"></label>
-        <label>To <input type="date" id="end" value="${trip.end}"></label>
+        <label>To <input type="date" id="end" value="${trip.end}" min="${trip.start}"></label>
       </div>
+      ${dateError ? `<p class="date-error" role="alert">${esc(dateError)}</p>` : ''}
       <p class="days"><strong>${dayCount(trip.start, trip.end)}</strong> days</p>
     </section>
 
@@ -105,8 +112,24 @@ function render() {
 
 function bind() {
   $('#trip-name').onchange = (e) => { trip.name = e.target.value; save(); };
-  $('#start').onchange = (e) => { trip.start = e.target.value; save(); track('action', { userId, name: 'change_dates' }); render(); };
-  $('#end').onchange = (e) => { trip.end = e.target.value; save(); track('action', { userId, name: 'change_dates' }); render(); };
+  $('#start').onchange = (e) => {
+    const nextStart = e.target.value;
+    dateError = '';
+    trip.start = nextStart;
+    if (!isValidDateRange(trip.start, trip.end)) trip.end = trip.start;
+    save(); track('action', { userId, name: 'change_dates' }); render();
+  };
+  $('#end').onchange = (e) => {
+    const nextEnd = e.target.value;
+    if (!isValidDateRange(trip.start, nextEnd)) {
+      dateError = 'End date cannot be earlier than start date.';
+      render();
+      return;
+    }
+    dateError = '';
+    trip.end = nextEnd;
+    save(); track('action', { userId, name: 'change_dates' }); render();
+  };
   document.querySelectorAll('[data-stop]').forEach((b) => {
     b.onclick = () => { trip.stops = removeStop(trip.stops, Number(b.dataset.stop)); save(); track('action', { userId, name: 'remove_stop' }); render(); };
   });
@@ -149,6 +172,7 @@ window.addEventListener('unhandledrejection', showError);
 $('#user').textContent = userId;
 $('#reset').onclick = (e) => {
   e.preventDefault();
+  dateError = '';
   trip = structuredClone(SAMPLE); save(); track('action', { userId, name: 'reset' }); render();
 };
 
