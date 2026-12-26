@@ -1,6 +1,33 @@
 // Pure trip logic: no DOM, no storage. Everything here is unit-testable with `npm test`.
 
 const MS_PER_DAY = 86_400_000;
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+/** Whether an ISO yyyy-mm-dd date falls within [start, end] (inclusive). */
+export function isDateInRange(date, start, end) {
+  if (!date) return false;
+  if (start && date < start) return false;
+  if (end && date > end) return false;
+  return true;
+}
+
+/** "26 Dec 2026" */
+export function formatDate(iso) {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || '');
+  if (!match) return iso || '';
+  const [, year, month, day] = match;
+  const name = MONTHS[Number(month) - 1];
+  return name ? `${Number(day)} ${name} ${year}` : iso;
+}
+
+/** Error message when a stop date is outside [start, end], or "". */
+export function stopDateError(date, start, end) {
+  if (isDateInRange(date, start, end)) return '';
+  if (start && end) return `Choose a date between ${formatDate(start)} and ${formatDate(end)}.`;
+  if (start) return `Choose a date on or after ${formatDate(start)}.`;
+  if (end) return `Choose a date on or before ${formatDate(end)}.`;
+  return '';
+}
 
 /** Number of days in a trip, from start to end date (ISO yyyy-mm-dd). */
 export function dayCount(start, end) {
@@ -36,9 +63,10 @@ export function removeStop(stops, index) {
 }
 
 /** Add a stop. Returns a new array. */
-export function addStop(stops, stop) {
+export function addStop(stops, stop, range) {
   const name = (stop.name || '').trim();
   if (!name || !stop.date) return stops;
+  if (range && !isDateInRange(stop.date, range.start, range.end)) return stops;
   return [...stops, { name, date: stop.date }];
 }
 

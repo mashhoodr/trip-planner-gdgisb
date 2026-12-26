@@ -117,6 +117,8 @@ button { font: inherit; font-weight: 700; border: 0; border-radius: 999px; paddi
 @keyframes spin { to { transform: rotate(360deg); } }
 .error { border-color: var(--red); }
 .error h2 { color: var(--red); }
+.form-error { color: var(--red); font-size: .85rem; margin: 8px 0 0; }
+.form-error:empty { display: none; }
 
 footer { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 4px 12px; padding-top: 8px; padding-bottom: 32px; font-size: .8rem; color: var(--muted); }
 code { font-family: "Google Sans Code", ui-monospace, monospace; }
