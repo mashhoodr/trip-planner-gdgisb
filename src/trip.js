@@ -2,12 +2,12 @@
 
 const MS_PER_DAY = 86_400_000;
 
-/** Number of days in a trip, from start to end date (ISO yyyy-mm-dd). */
+/** Number of days in a trip, inclusive of start and end date (ISO yyyy-mm-dd). */
 export function dayCount(start, end) {
   if (!start || !end) return 0;
   const diff = new Date(end) - new Date(start);
-  if (!Number.isFinite(diff)) return 0;
-  return Math.max(0, Math.round(diff / MS_PER_DAY));
+  if (!Number.isFinite(diff) || diff < 0) return 0;
+  return Math.round(diff / MS_PER_DAY) + 1;
 }
 
 /** Sum of all expense amounts, in PKR. */
