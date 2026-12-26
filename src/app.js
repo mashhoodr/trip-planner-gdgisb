@@ -45,8 +45,25 @@ function save() {
 let trip = load();
 let rate = null;
 let rateLoaded = false;
+// Unsaved form values, kept across re-renders so adding a stop does not
+// clear a half-typed expense (and the other way round).
+let drafts = { stopName: '', stopDate: '', expenseLabel: '', expenseAmount: '' };
+
+function captureDrafts() {
+  const stop = $('#add-stop');
+  if (stop) {
+    drafts.stopName = stop.elements.name.value;
+    drafts.stopDate = stop.elements.date.value;
+  }
+  const expense = $('#add-expense');
+  if (expense) {
+    drafts.expenseLabel = expense.elements.label.value;
+    drafts.expenseAmount = expense.elements.amount.value;
+  }
+}
 
 function render() {
+  captureDrafts();
   const sum = total(trip.expenses);
   const summary = tripSummary(trip);
   const shown = sortStops(trip.stops);
@@ -93,8 +110,8 @@ function render() {
         ${STOP_IDEAS.map((x) => `<button type="button" class="chip" data-fill-stop="${esc(x)}">+ ${esc(x)}</button>`).join('')}
       </div>
       <form id="add-stop" class="row">
-        <input name="name" placeholder="Add a stop" required>
-        <input name="date" type="date" required>
+        <input name="name" placeholder="Add a stop" value="${esc(drafts.stopName)}" required>
+        <input name="date" type="date" value="${esc(drafts.stopDate)}" required>
         <button>Add</button>
       </form>
     </section>
@@ -110,8 +127,8 @@ function render() {
         ${EXPENSE_IDEAS.map((x) => `<button type="button" class="chip" data-fill-expense="${esc(x)}">+ ${esc(x)}</button>`).join('')}
       </div>
       <form id="add-expense" class="row">
-        <input name="label" placeholder="Expense" required>
-        <input name="amount" type="number" inputmode="numeric" min="1" placeholder="PKR" required>
+        <input name="label" placeholder="Expense" value="${esc(drafts.expenseLabel)}" required>
+        <input name="amount" type="number" inputmode="numeric" min="1" placeholder="PKR" value="${esc(drafts.expenseAmount)}" required>
         <button>Add</button>
       </form>
       <div class="totals">
@@ -145,12 +162,16 @@ function bind() {
     e.preventDefault();
     const f = new FormData(e.target);
     trip.stops = addStop(trip.stops, { name: f.get('name'), date: f.get('date') });
+    drafts.stopName = ''; drafts.stopDate = '';
+    e.target.reset();
     save(); track('action', { userId, name: 'add_stop' }); render();
   };
   $('#add-expense').onsubmit = (e) => {
     e.preventDefault();
     const f = new FormData(e.target);
     trip.expenses = addExpense(trip.expenses, { label: f.get('label'), amount: f.get('amount') });
+    drafts.expenseLabel = ''; drafts.expenseAmount = '';
+    e.target.reset();
     save(); track('action', { userId, name: 'add_expense' }); render();
   };
 }
@@ -171,7 +192,11 @@ window.addEventListener('unhandledrejection', showError);
 $('#user').textContent = userId;
 $('#reset').onclick = (e) => {
   e.preventDefault();
-  trip = structuredClone(SAMPLE); save(); track('action', { userId, name: 'reset' }); render();
+  trip = structuredClone(SAMPLE);
+  drafts = { stopName: '', stopDate: '', expenseLabel: '', expenseAmount: '' };
+  $('#add-stop')?.reset();
+  $('#add-expense')?.reset();
+  save(); track('action', { userId, name: 'reset' }); render();
 };
 
 track('page_view', { userId, width: globalThis.innerWidth || 0 });
