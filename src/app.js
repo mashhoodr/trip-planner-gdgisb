@@ -1,5 +1,5 @@
 import {
-  dayCount, total, perDay, toUSD, sortStops, removeStop, addStop, addExpense, removeExpense, formatPKR, formatUSD,
+  dayCount, total, perDay, toUSD, sortStops, removeStop, addStop, addExpense, removeExpense, formatPKR, formatUSD, tripSummary,
 } from './trip.js';
 import { getRate } from './rates.js';
 import { getUserId } from './user.js';
@@ -44,13 +44,33 @@ function save() {
 
 let trip = load();
 let rate = null;
+let rateLoaded = false;
 
 function render() {
   const days = dayCount(trip.start, trip.end);
   const sum = total(trip.expenses);
   const daily = perDay(sum, days);
+  const summary = tripSummary(trip);
   const shown = sortStops(trip.stops);
   $('#app').innerHTML = `
+    <section class="card glance" aria-label="Trip at a glance">
+      <h2>Trip at a glance</h2>
+      <div class="glance-grid">
+        <div class="glance-item">
+          <strong class="glance-value">${summary.days}</strong>
+          <span class="glance-label">Days</span>
+        </div>
+        <div class="glance-item">
+          <strong class="glance-value">${summary.stops}</strong>
+          <span class="glance-label">Stops</span>
+        </div>
+        <div class="glance-item">
+          <strong class="glance-value">${formatPKR(summary.budget)}</strong>
+          <span class="glance-label">Total budget</span>
+        </div>
+      </div>
+    </section>
+
     <section class="card">
       <label class="name-label" for="trip-name">Trip name</label>
       <div class="name-field">
@@ -99,8 +119,10 @@ function render() {
       <div class="totals">
         <p>Total <strong>${formatPKR(sum)}</strong></p>
         <p>Per day <strong>${days > 0 ? formatPKR(daily) : '—'}</strong></p>
-        <p>About <strong>${formatUSD(toUSD(sum, rate))}</strong></p>
-        <p class="muted">1 USD = Rs ${rate.toFixed(0)}</p>
+        ${Number.isFinite(rate) && rate > 0
+          ? `<p>About <strong>${formatUSD(toUSD(sum, rate))}</strong></p>
+        <p class="muted">1 USD = Rs ${rate.toFixed(0)}</p>`
+          : `<p class="muted">${rateLoaded ? 'USD rate unavailable' : 'Loading USD rate…'}</p>`}
       </div>
     </section>`;
   bind();
@@ -158,5 +180,6 @@ $('#reset').onclick = (e) => {
 track('page_view', { userId, width: globalThis.innerWidth || 0 });
 const rateStartedAt = Date.now();
 rate = await getRate(userId);
+rateLoaded = true;
 track('rate_fetch', { userId, ms: Date.now() - rateStartedAt, ok: rate !== null });
 render();

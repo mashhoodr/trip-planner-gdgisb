@@ -64,6 +64,12 @@ a { color: inherit; }
 
 /* Cards: the slides' rounded frames with a thin yellow border */
 .card { background: #fff; border: 2px solid var(--yellow); border-radius: var(--radius); padding: 16px; margin: 16px 0; }
+.glance { background: var(--yellow); }
+.glance h2 { font-size: .85rem; text-transform: uppercase; letter-spacing: .04em; margin: 0 0 10px; }
+.glance-grid { display: grid; grid-template-columns: 1fr 1fr 1.6fr; gap: 12px; }
+.glance-item { display: flex; flex-direction: column; min-width: 0; }
+.glance-value { font-size: clamp(1.35rem, 5.5vw, 1.75rem); font-weight: 700; line-height: 1.1; white-space: nowrap; }
+.glance-label { font-size: .8rem; font-weight: 500; margin-top: 4px; }
 .name-label { display: block; font-size: .85rem; color: var(--muted); }
 .name-field { position: relative; }
 .title {

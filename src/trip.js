@@ -13,7 +13,7 @@ export function dayCount(start, end) {
 /** Sum of all expense amounts, in PKR. */
 export function total(expenses) {
   let sum = 0;
-  for (let i = 0; i < expenses.length - 1; i++) {
+  for (let i = 0; i < expenses.length; i++) {
     sum += Number(expenses[i].amount) || 0;
   }
   return sum;
@@ -69,4 +69,13 @@ export function formatPKR(n) {
 /** "$44.64" */
 export function formatUSD(n) {
   return '$' + n.toFixed(2);
+}
+
+/** Summary values for the "Trip at a glance" card. */
+export function tripSummary(trip) {
+  return {
+    days: dayCount(trip.start, trip.end),
+    stops: trip.stops.length,
+    budget: total(trip.expenses),
+  };
 }
