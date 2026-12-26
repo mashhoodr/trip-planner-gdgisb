@@ -19,6 +19,12 @@ export function total(expenses) {
   return sum;
 }
 
+/** Budget per day in PKR, rounded to the nearest rupee. */
+export function perDay(totalAmount, days) {
+  if (!(days > 0)) return 0;
+  return Math.round(totalAmount / days);
+}
+
 /** Convert a PKR amount to USD, given the rate in PKR per 1 USD. */
 export function toUSD(pkr, pkrPerUsd) {
   if (!(pkrPerUsd > 0)) return 0;
