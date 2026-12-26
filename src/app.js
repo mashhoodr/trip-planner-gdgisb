@@ -44,6 +44,7 @@ function save() {
 
 let trip = load();
 let rate = null;
+let rateLoaded = false;
 
 function render() {
   const sum = total(trip.expenses);
@@ -115,8 +116,10 @@ function render() {
       </form>
       <div class="totals">
         <p>Total <strong>${formatPKR(sum)}</strong></p>
-        <p>About <strong>${formatUSD(toUSD(sum, rate))}</strong></p>
-        <p class="muted">1 USD = Rs ${rate.toFixed(0)}</p>
+        ${Number.isFinite(rate) && rate > 0
+          ? `<p>About <strong>${formatUSD(toUSD(sum, rate))}</strong></p>
+        <p class="muted">1 USD = Rs ${rate.toFixed(0)}</p>`
+          : `<p class="muted">${rateLoaded ? 'USD rate unavailable' : 'Loading USD rate…'}</p>`}
       </div>
     </section>`;
   bind();
@@ -174,5 +177,6 @@ $('#reset').onclick = (e) => {
 track('page_view', { userId, width: globalThis.innerWidth || 0 });
 const rateStartedAt = Date.now();
 rate = await getRate(userId);
+rateLoaded = true;
 track('rate_fetch', { userId, ms: Date.now() - rateStartedAt, ok: rate !== null });
 render();
