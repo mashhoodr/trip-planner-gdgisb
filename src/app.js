@@ -1,5 +1,5 @@
 import {
-  dayCount, total, toUSD, sortStops, removeStop, addStop, addExpense, removeExpense, formatPKR, formatUSD, tripSummary,
+  dayCount, total, toUSD, sortStops, removeStop, addStop, addExpense, removeExpense, formatPKR, formatUSD, tripSummary, stopDateError,
 } from './trip.js';
 import { getRate } from './rates.js';
 import { getUserId } from './user.js';
@@ -92,11 +92,12 @@ function render() {
       <div class="chips" aria-label="Quick add">
         ${STOP_IDEAS.map((x) => `<button type="button" class="chip" data-fill-stop="${esc(x)}">+ ${esc(x)}</button>`).join('')}
       </div>
-      <form id="add-stop" class="row">
+      <form id="add-stop" class="row" novalidate>
         <input name="name" placeholder="Add a stop" required>
-        <input name="date" type="date" required>
+        <input name="date" type="date"${trip.start ? ` min="${esc(trip.start)}"` : ''}${trip.end ? ` max="${esc(trip.end)}"` : ''} required>
         <button>Add</button>
       </form>
+      <p id="stop-error" class="form-error" role="alert"></p>
     </section>
 
     <section class="card">
@@ -141,10 +142,34 @@ function bind() {
   document.querySelectorAll('[data-fill-expense]').forEach((b) => {
     b.onclick = () => { const f = $('#add-expense'); f.elements.label.value = b.dataset.fillExpense; f.elements.amount.focus(); };
   });
-  $('#add-stop').onsubmit = (e) => {
+  const stopForm = $('#add-stop');
+  const stopErrorEl = $('#stop-error');
+  stopForm.elements.date.oninput = () => { stopErrorEl.textContent = ''; };
+  stopForm.onsubmit = (e) => {
     e.preventDefault();
-    const f = new FormData(e.target);
-    trip.stops = addStop(trip.stops, { name: f.get('name'), date: f.get('date') });
+    const nameInput = stopForm.elements.name;
+    const dateInput = stopForm.elements.date;
+    if (!nameInput.value.trim()) {
+      nameInput.value = '';
+      nameInput.reportValidity();
+      return;
+    }
+    if (!dateInput.value) {
+      dateInput.reportValidity();
+      return;
+    }
+    const error = stopDateError(dateInput.value, trip.start, trip.end);
+    if (error) {
+      stopErrorEl.textContent = error;
+      dateInput.focus();
+      return;
+    }
+    stopErrorEl.textContent = '';
+    trip.stops = addStop(
+      trip.stops,
+      { name: nameInput.value, date: dateInput.value },
+      { start: trip.start, end: trip.end },
+    );
     save(); track('action', { userId, name: 'add_stop' }); render();
   };
   $('#add-expense').onsubmit = (e) => {
