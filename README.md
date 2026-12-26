@@ -16,3 +16,4 @@ npm start    # http://localhost:4173
 ```
 
 Agents: start with [AGENTS.md](AGENTS.md).
+
