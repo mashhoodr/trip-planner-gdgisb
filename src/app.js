@@ -1,5 +1,5 @@
 import {
-  dayCount, total, toUSD, sortStops, removeStop, addStop, addExpense, removeExpense, formatPKR, formatUSD, tripSummary,
+  dayCount, total, perDay, toUSD, sortStops, removeStop, addStop, addExpense, removeExpense, formatPKR, formatUSD, tripSummary,
 } from './trip.js';
 import { getRate } from './rates.js';
 import { getUserId } from './user.js';
@@ -47,7 +47,9 @@ let rate = null;
 let rateLoaded = false;
 
 function render() {
+  const days = dayCount(trip.start, trip.end);
   const sum = total(trip.expenses);
+  const daily = perDay(sum, days);
   const summary = tripSummary(trip);
   const shown = sortStops(trip.stops);
   $('#app').innerHTML = `
@@ -79,7 +81,7 @@ function render() {
         <label>From <input type="date" id="start" value="${trip.start}"></label>
         <label>To <input type="date" id="end" value="${trip.end}"></label>
       </div>
-      <p class="days"><strong>${dayCount(trip.start, trip.end)}</strong> days</p>
+      <p class="days"><strong>${days}</strong> days</p>
     </section>
 
     <section class="card">
@@ -116,6 +118,7 @@ function render() {
       </form>
       <div class="totals">
         <p>Total <strong>${formatPKR(sum)}</strong></p>
+        <p>Per day <strong>${days > 0 ? formatPKR(daily) : '—'}</strong></p>
         ${Number.isFinite(rate) && rate > 0
           ? `<p>About <strong>${formatUSD(toUSD(sum, rate))}</strong></p>
         <p class="muted">1 USD = Rs ${rate.toFixed(0)}</p>`
