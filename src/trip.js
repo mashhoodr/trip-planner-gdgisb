@@ -65,6 +65,36 @@ export function formatUSD(n) {
   return '$' + n.toFixed(2);
 }
 
+/** Default things to pack for a winter trip. Returns a fresh array. */
+export function defaultPacking() {
+  return [
+    'Warm jacket',
+    'Gloves and cap',
+    'Power bank',
+    'Phone charger',
+    'CNIC and cash',
+    'Medicines',
+  ].map((label) => ({ label, done: false }));
+}
+
+/** Add a packing item. Returns a new array; ignores empty or duplicate labels. */
+export function addPackingItem(items, label) {
+  const clean = (label || '').trim();
+  if (!clean) return items;
+  if (items.some((item) => item.label.toLowerCase() === clean.toLowerCase())) return items;
+  return [...items, { label: clean, done: false }];
+}
+
+/** Tick or untick the packing item at `index`. Returns a new array. */
+export function togglePackingItem(items, index) {
+  return items.map((item, i) => (i === index ? { ...item, done: !item.done } : item));
+}
+
+/** Remove the packing item at `index`. Returns a new array. */
+export function removePackingItem(items, index) {
+  return items.filter((_, i) => i !== index);
+}
+
 /** Summary values for the "Trip at a glance" card. */
 export function tripSummary(trip) {
   return {

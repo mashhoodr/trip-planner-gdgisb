@@ -1,5 +1,6 @@
 import {
   dayCount, total, toUSD, sortStops, removeStop, addStop, addExpense, removeExpense, formatPKR, formatUSD, tripSummary,
+  defaultPacking, addPackingItem, togglePackingItem, removePackingItem,
 } from './trip.js';
 import { getRate } from './rates.js';
 import { getUserId } from './user.js';
@@ -22,6 +23,7 @@ const SAMPLE = {
     { label: 'Food', amount: 7500 },
     { label: 'Jeep to Attabad', amount: 6000 },
   ],
+  packing: defaultPacking(),
 };
 
 const STOP_IDEAS = ['Murree', 'Nathia Gali', 'Malam Jabba', 'Skardu', 'Naran'];
@@ -33,7 +35,11 @@ const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`)
 
 function load() {
   try {
-    return JSON.parse(localStorage.getItem(STORE)) || structuredClone(SAMPLE);
+    const saved = JSON.parse(localStorage.getItem(STORE));
+    if (!saved) return structuredClone(SAMPLE);
+    // Trips saved before the packing list existed have no packing items.
+    if (!Array.isArray(saved.packing)) saved.packing = defaultPacking();
+    return saved;
   } catch {
     return structuredClone(SAMPLE);
   }
@@ -49,6 +55,7 @@ let rateLoaded = false;
 function render() {
   const sum = total(trip.expenses);
   const summary = tripSummary(trip);
+  const packed = trip.packing.filter((item) => item.done).length;
   const shown = sortStops(trip.stops);
   $('#app').innerHTML = `
     <section class="card glance" aria-label="Trip at a glance">
@@ -121,6 +128,25 @@ function render() {
         <p class="muted">1 USD = Rs ${rate.toFixed(0)}</p>`
           : `<p class="muted">${rateLoaded ? 'USD rate unavailable' : 'Loading USD rate…'}</p>`}
       </div>
+    </section>
+
+    <section class="card">
+      <h2>Things to pack</h2>
+      <p class="muted">${packed} of ${trip.packing.length} packed</p>
+      <ul class="list packing">
+        ${trip.packing.map((item, i) => `
+          <li>
+            <label class="pack-item${item.done ? ' done' : ''}">
+              <input type="checkbox" data-pack="${i}" ${item.done ? 'checked' : ''}>
+              <span>${esc(item.label)}</span>
+            </label>
+            <button class="del" data-pack-remove="${i}" aria-label="Remove ${esc(item.label)}">✕</button>
+          </li>`).join('')}
+      </ul>
+      <form id="add-pack" class="row">
+        <input name="label" placeholder="Add something to pack" required>
+        <button>Add</button>
+      </form>
     </section>`;
   bind();
 }
@@ -152,6 +178,24 @@ function bind() {
     const f = new FormData(e.target);
     trip.expenses = addExpense(trip.expenses, { label: f.get('label'), amount: f.get('amount') });
     save(); track('action', { userId, name: 'add_expense' }); render();
+  };
+  document.querySelectorAll('[data-pack]').forEach((box) => {
+    box.onchange = () => {
+      trip.packing = togglePackingItem(trip.packing, Number(box.dataset.pack));
+      save(); track('action', { userId, name: 'toggle_packing' }); render();
+    };
+  });
+  document.querySelectorAll('[data-pack-remove]').forEach((b) => {
+    b.onclick = () => {
+      trip.packing = removePackingItem(trip.packing, Number(b.dataset.packRemove));
+      save(); track('action', { userId, name: 'remove_packing' }); render();
+    };
+  });
+  $('#add-pack').onsubmit = (e) => {
+    e.preventDefault();
+    const f = new FormData(e.target);
+    trip.packing = addPackingItem(trip.packing, f.get('label'));
+    save(); track('action', { userId, name: 'add_packing' }); render();
   };
 }
 
