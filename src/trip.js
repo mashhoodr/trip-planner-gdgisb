@@ -2,6 +2,13 @@
 
 const MS_PER_DAY = 86_400_000;
 
+/** Whether a start/end ISO date pair is valid (end is not earlier than start). */
+export function isValidDateRange(start, end) {
+  if (!start || !end) return true;
+  const diff = new Date(end) - new Date(start);
+  return Number.isFinite(diff) && diff >= 0;
+}
+
 /** Number of days in a trip, from start to end date (ISO yyyy-mm-dd). */
 export function dayCount(start, end) {
   if (!start || !end) return 0;
