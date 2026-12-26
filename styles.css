@@ -89,6 +89,7 @@ a { color: inherit; }
 .list li:last-child { border-bottom: 0; }
 .list li span:first-child { flex: 1; }
 .muted { color: var(--muted); font-size: .9rem; }
+.empty { margin: 0 0 12px; }
 .del { border: 0; background: none; color: var(--muted); font-size: 1rem; min-width: 44px; min-height: 44px; cursor: pointer; border-radius: 999px; }
 .del:hover { background: var(--panel); color: var(--ink); }
 
