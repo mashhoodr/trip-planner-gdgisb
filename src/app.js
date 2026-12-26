@@ -84,6 +84,7 @@ function render() {
 
     <section class="card">
       <h2>Stops</h2>
+      ${shown.length === 0 ? '<p class="muted">No stops yet. Add your first stop below.</p>' : ''}
       <ul class="list">
         ${shown.map((s, i) => `
           <li><span>${esc(s.name)}</span><span class="muted">${s.date}</span>
@@ -93,14 +94,15 @@ function render() {
         ${STOP_IDEAS.map((x) => `<button type="button" class="chip" data-fill-stop="${esc(x)}">+ ${esc(x)}</button>`).join('')}
       </div>
       <form id="add-stop" class="row">
-        <input name="name" placeholder="Add a stop" required>
-        <input name="date" type="date" required>
+        <input name="name" placeholder="Add a stop" aria-label="Stop name" required>
+        <input name="date" type="date" aria-label="Stop date" required>
         <button>Add</button>
       </form>
     </section>
 
     <section class="card">
       <h2>Budget</h2>
+      ${trip.expenses.length === 0 ? '<p class="muted">No expenses yet. Add your first expense below.</p>' : ''}
       <ul class="list">
         ${trip.expenses.map((e, i) => `
           <li><span>${esc(e.label)}</span><span>${formatPKR(e.amount)}</span>
@@ -110,8 +112,8 @@ function render() {
         ${EXPENSE_IDEAS.map((x) => `<button type="button" class="chip" data-fill-expense="${esc(x)}">+ ${esc(x)}</button>`).join('')}
       </div>
       <form id="add-expense" class="row">
-        <input name="label" placeholder="Expense" required>
-        <input name="amount" type="number" inputmode="numeric" min="1" placeholder="PKR" required>
+        <input name="label" placeholder="Expense" aria-label="Expense name" required>
+        <input name="amount" type="number" inputmode="numeric" min="1" placeholder="PKR" aria-label="Expense amount in PKR" required>
         <button>Add</button>
       </form>
       <div class="totals">
