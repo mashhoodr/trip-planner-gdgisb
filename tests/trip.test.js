@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { addStop, addExpense, removeExpense, sortStops, formatPKR, formatUSD } from '../src/trip.js';
+import { addStop, addExpense, removeExpense, sortStops, formatPKR, formatUSD, weatherEstimate } from '../src/trip.js';
 import { hash } from '../src/user.js';
 
 test('addStop ignores empty names', () => {
@@ -38,4 +38,19 @@ test('removeExpense removes only that item', () => {
   const list = [{ label: 'A', amount: 1 }, { label: 'B', amount: 2 }, { label: 'C', amount: 3 }];
   assert.deepEqual(removeExpense(list, 1).map((e) => e.label), ['A', 'C']);
   assert.equal(list.length, 3);
+});
+
+test('weatherEstimate gives a winter estimate for Hunza', () => {
+  assert.deepEqual(weatherEstimate('Karimabad, Hunza', '2026-12-28'),
+    { low: -4, high: 6, condition: 'Snow possible' });
+});
+
+test('weatherEstimate changes with the season', () => {
+  const summer = weatherEstimate('Lahore', '2027-07-10');
+  assert.equal(summer.condition, 'Very hot');
+  assert.ok(summer.high > 40);
+});
+
+test('weatherEstimate is null for unknown stops', () => {
+  assert.equal(weatherEstimate('Somewhere New', '2026-12-28'), null);
 });

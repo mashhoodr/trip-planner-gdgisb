@@ -1,5 +1,5 @@
 import {
-  dayCount, total, toUSD, sortStops, removeStop, addStop, addExpense, removeExpense, formatPKR, formatUSD, tripSummary,
+  dayCount, total, toUSD, sortStops, removeStop, addStop, addExpense, removeExpense, formatPKR, formatUSD, tripSummary, weatherEstimate,
 } from './trip.js';
 import { getRate } from './rates.js';
 import { getUserId } from './user.js';
@@ -85,9 +85,14 @@ function render() {
     <section class="card">
       <h2>Stops</h2>
       <ul class="list">
-        ${shown.map((s, i) => `
-          <li><span>${esc(s.name)}</span><span class="muted">${s.date}</span>
-          <button class="del" data-stop="${i}" aria-label="Delete ${esc(s.name)}">✕</button></li>`).join('')}
+        ${shown.map((s, i) => {
+          const weather = weatherEstimate(s.name, s.date);
+          return `
+          <li><span class="stop-main">${esc(s.name)}${weather
+            ? `<span class="muted weather">${weather.low}° to ${weather.high}°C · ${esc(weather.condition)} (estimate)</span>`
+            : ''}</span><span class="muted">${s.date}</span>
+          <button class="del" data-stop="${i}" aria-label="Delete ${esc(s.name)}">✕</button></li>`;
+        }).join('')}
       </ul>
       <div class="chips" aria-label="Quick add">
         ${STOP_IDEAS.map((x) => `<button type="button" class="chip" data-fill-stop="${esc(x)}">+ ${esc(x)}</button>`).join('')}
